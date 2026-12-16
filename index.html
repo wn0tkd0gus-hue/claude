@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListPull — Scrape any web table. No login. Pay once.</title>
+<meta name="description" content="A Chrome extension that turns any web table or list into CSV, Excel or Google Sheets. No account, auto next-page, no surprise renewals. Pay once, keep it forever.">
+<style>
+  :root { --bg:#ffffff; --fg:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#2563eb; --soft:#eff6ff; --ok:#059669; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1120; --fg:#e2e8f0; --muted:#94a3b8; --line:#1e293b; --accent:#60a5fa; --soft:#0f1b33; --ok:#34d399; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:56px 16px 40px; }
+  .tag { display:inline-block; background:var(--soft); color:var(--accent); font-weight:600; font-size:14px; padding:4px 10px; border-radius:999px; }
+  h1 { font-size:clamp(30px,6vw,44px); line-height:1.15; margin:16px 0 12px; letter-spacing:-.02em; }
+  .lead { color:var(--muted); font-size:19px; margin:0 0 28px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  select { flex:1 1 260px; padding:14px 12px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:var(--bg); color:var(--fg); }
+  input[type=email] { flex:1 1 260px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; font-size:16px; background:var(--bg); color:var(--fg); }
+  button { padding:14px 22px; border:0; border-radius:10px; background:var(--accent); color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
+  .note { color:var(--muted); font-size:14px; margin-top:8px; }
+  .done { color:var(--ok); font-weight:600; display:none; }
+  h2 { font-size:22px; margin:48px 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card b { display:block; margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .yes { color:var(--ok); font-weight:600; }
+  .cta { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 8px; }
+  .btn { display:inline-block; padding:14px 22px; border-radius:10px; background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+  .btn.alt { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+  #wait { margin-top:28px; }
+  footer { margin-top:56px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Chrome extension · early access</span>
+  <h1>Scrape web lists &amp; detail subpages.<br>No login. No credits. Pay once.</h1>
+  <p class="lead">Love free single-page scrapers until they stall at 120 rows or can't open detail links? Hate paying $15–$249/mo in per-row AI credits? ListPull runs 100% locally in Chrome — pay once, keep it forever.</p>
+
+  <div class="cta">
+    <a class="btn" href="https://chromewebstore.google.com/detail/listpull/iidnfcceihoacnehpgodbpkgnbnkknpj" target="_blank" rel="noopener">Add to Chrome — Free</a>
+    <a class="btn alt" href="https://buy.polar.sh/polar_cl_Zd63mJLI8pUNqCcCA5msyo2EvgN76v7q46Jzy14Wnh0" target="_blank" rel="noopener">Get Lifetime Pro ($19 founding)</a>
+  </div>
+  <p class="note">Secure checkout by Polar. Your license key arrives by email right away. Or join the list below for launch news.</p>
+
+  <form id="wait">
+    <input type="email" name="email" required placeholder="you@company.com" aria-label="Email">
+    <select name="pay" aria-label="Would you pay $19 once?">
+      <option value="">Would you pay $19 once? (optional)</option>
+      <option>Yes</option>
+      <option>Maybe, depends on how well it works</option>
+      <option>No, I only use free tools</option>
+    </select>
+    <button type="submit">Get early access</button>
+  </form>
+  <p class="note">Founding members get <b>50% off the lifetime license</b>. One email when it launches. No spam.</p>
+  <p class="done" id="done">You're on the list. Thank you!</p>
+
+  <h2>Why another scraper?</h2>
+  <p>We read hundreds of 1-star reviews of popular scraper extensions. People weren't angry about features. They were angry about this:</p>
+  <div class="grid">
+    <div class="card"><b>“Paid for lifetime, can't log in.”</b>ListPull has no account. Your license is a key that lives in your browser.</div>
+    <div class="card"><b>“Free version stops at 20 rows.”</b>Free plan exports full pages. Pro adds unlimited auto-pagination and detail subpages.</div>
+    <div class="card"><b>“Auto-renewed after I cancelled.”</b>One-time payment. There is nothing to renew.</div>
+    <div class="card"><b>“Stopped after 2 pages.”</b>Pagination that waits for the page to load, retries, and shows you exactly where it stopped.</div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="grid">
+    <div class="card"><b>1. Click the icon</b>ListPull highlights every table and repeating list on the page.</div>
+    <div class="card"><b>2. Pick the one you want</b>Rename or drop columns in a live preview.</div>
+    <div class="card"><b>3. Export</b>CSV, Excel, copy to clipboard, or straight into Google Sheets.</div>
+  </div>
+
+  <h2>Plans (planned)</h2>
+  <table>
+    <tr><th></th><th>Free</th><th>Lifetime</th></tr>
+    <tr><td>Tables &amp; lists, current page</td><td class="yes">Unlimited</td><td class="yes">Unlimited</td></tr>
+    <tr><td>Auto next-page &amp; infinite scroll</td><td>3 pages</td><td class="yes">Unlimited + resume</td></tr>
+    <tr><td><strong>2-level detail subpage extraction</strong></td><td>—</td><td class="yes">✓ (emails, prices, specs)</td></tr>
+    <tr><td><strong>Optional BYOK AI column cleaner</strong></td><td>—</td><td class="yes">✓ (zero credit markup)</td></tr>
+    <tr><td>Excel &amp; Google Sheets export</td><td>CSV / Copy</td><td class="yes">✓ CSV, XLSX &amp; Sheets</td></tr>
+    <tr><td>Account / telemetry</td><td class="yes">None (100% local)</td><td class="yes">None (local license key)</td></tr>
+    <tr><td>Price</td><td>$0</td><td>$39 once<br><small>founding members $19</small></td></tr>
+  </table>
+
+  <footer>Data stays in your browser. ListPull does not send the pages you scrape to any server. · <a href="privacy.html">Privacy Policy</a></footer>
+</main>
+<script>
+  // Waitlist = Google Form "ListPull - early access" (2026-12-15). Entry IDs come from the form's public page.
+  const FORM_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfW11vgUbEC8sNb_vNpXqUgwbnA6gPZ3efgurfmoOy2KjV2mw/formResponse";
+  document.getElementById("wait").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = new URLSearchParams({ "entry.1343793363": e.target.email.value });
+    if (e.target.pay.value) body.append("entry.1582801220", e.target.pay.value);
+    try {
+      await fetch(FORM_ENDPOINT, { method: "POST", mode: "no-cors", body });
+    } catch (_) {}
+    e.target.style.display = "none";
+    document.getElementById("done").style.display = "block";
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListPull Privacy Policy</title>
+<style>
+  body { font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 740px; margin: 40px auto; padding: 0 20px; color: #0f172a; }
+  h1 { font-size: 28px; border-bottom: 2px solid #2563eb; padding-bottom: 10px; }
+  h2 { font-size: 19px; margin-top: 28px; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>ListPull Privacy Policy</h1>
+  <p><strong>Effective Date:</strong> December 15, 2026</p>
+
+  <h2>1. Zero Data Collection (100% Local Processing)</h2>
+  <p>ListPull is designed to run entirely locally inside your Chrome browser. We do <strong>not</strong> operate any cloud scraping servers, user account databases, analytics trackers, or telemetry endpoints. Any webpage content, tables, lists, or detail subpages you extract remain exclusively in your browser memory until you export them to CSV, Excel, or your clipboard.</p>
+
+  <h2>2. Local Browser Storage</h2>
+  <p>ListPull uses Chrome's <code>chrome.storage.local</code> API solely to persist your optional Pro license activation state and, if you choose to use the BYOK (Bring Your Own Key) AI column cleaner, your personal Gemini API key on your own device. Neither value is ever transmitted to any ListPull-owned server.</p>
+
+  <h2>3. Optional External Requests Triggered Only by You</h2>
+  <ul>
+    <li><strong>License Key Activation:</strong> When you click "Activate Key" in the License tab, ListPull sends only your entered license key and public organization ID to Polar (<code>api.polar.sh</code>) to verify activation status.</li>
+    <li><strong>Optional 2-Level Subpage Fetching:</strong> Only when you explicitly start a subpage extraction and grant optional host permissions, Chrome fetches the target URLs directly from your browser.</li>
+    <li><strong>Optional BYOK AI Cleaning:</strong> Only when you explicitly enter your own Gemini API key and click "Clean Column", the selected column values are sent directly from your browser to Google's Generative Language API (<code>generativelanguage.googleapis.com</code>).</li>
+  </ul>
+
+  <h2>4. No Sale or Sharing of User Data</h2>
+  <p>Because ListPull collects no personal browsing history or scraped webpage data, we never sell, transfer, or share user data with third parties.</p>
+
+  <h2>5. Contact</h2>
+  <p>For privacy or support inquiries, contact: <a href="mailto:wn0tkd0gus@gmail.com">wn0tkd0gus@gmail.com</a>.</p>
+</body>
+</html>
