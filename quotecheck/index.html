@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look — is your car repair quote fair?</title>
+<meta name="description" content="Send a photo of your repair quote and get a line-by-line read: what's fair, what's high, and what to ask the shop. Opening soon.">
+<style>
+  :root{
+    --bg:#f6f5f1; --ink:#14181d; --soft:#56606b; --line:#d9d6cc; --card:#fff;
+    --hi:#ffd21f; --ok:#1d7a46; --warn:#b4560a; --ask:#2b55b8;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.5}
+  .wrap{max-width:640px; margin:0 auto; padding:22px 20px 64px}
+  header{display:flex; align-items:center; gap:10px; margin-bottom:34px}
+  .mark{width:34px; height:34px; border-radius:8px; background:var(--ink); color:var(--hi); display:grid; place-items:center; font-weight:800; font-size:18px}
+  .brand{font-weight:700; letter-spacing:-.01em}
+  .soon{margin-left:auto; font-size:12px; font-weight:600; background:var(--hi); padding:4px 10px; border-radius:99px}
+  h1{font-size:clamp(32px,8vw,48px); line-height:1.05; letter-spacing:-.03em; margin:0 0 14px; font-weight:800}
+  h1 mark{background:linear-gradient(transparent 62%, var(--hi) 62%); color:inherit}
+  .lede{font-size:18px; color:var(--soft); margin:0 0 24px}
+  button{font:inherit; font-weight:700; font-size:17px; border:0; border-radius:12px; padding:15px 22px; background:var(--ink); color:#fff; cursor:pointer}
+  button:hover{background:#000}
+  button:disabled{opacity:.5; cursor:default}
+  button:focus-visible, input:focus-visible, h2:focus-visible{outline:3px solid var(--ask); outline-offset:2px}
+  .cta{width:100%}
+  .eyebrow{display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); margin:0 0 8px}
+
+  .screen{display:none}
+  .screen.on{display:block; animation:rise .3s ease-out}
+  @keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+  /* 예시 견적서 */
+  .ticket{background:var(--card); border:1px solid var(--line); border-radius:14px; margin:30px 0 0; overflow:hidden}
+  .ticket .top{padding:14px 16px; border-bottom:1px dashed var(--line); font-family:var(--mono); font-size:13px; color:var(--soft)}
+  .ticket .top b{display:block; color:var(--ink); font-size:14px}
+  .item{padding:14px 16px; border-bottom:1px solid var(--line)}
+  .item .row{display:flex; justify-content:space-between; gap:12px; font-family:var(--mono); font-size:14px}
+  .item .row b{white-space:nowrap}
+  .tag{display:inline-block; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:6px; margin:8px 0 4px; color:#fff}
+  .tag.ok{background:var(--ok)} .tag.high{background:var(--warn)} .tag.ask{background:var(--ask)}
+  .item p{margin:0; font-size:15px; color:var(--soft)}
+  .sum{padding:16px; background:var(--ink); color:#fff}
+  .sum .row{display:flex; justify-content:space-between; font-family:var(--mono); font-size:14px; opacity:.8}
+  .sum .big{font-size:22px; font-weight:800; margin:8px 0 2px; letter-spacing:-.01em}
+  .sum .big span{color:var(--hi)}
+  .sum small{opacity:.75}
+  .fine{font-size:13px; color:var(--soft); margin:10px 2px 0}
+
+  .how{margin:38px 0 0; display:grid; gap:14px}
+  .how div{border-left:3px solid var(--ink); padding-left:14px}
+  .how strong{display:block}
+  .how span{color:var(--soft); font-size:15px}
+
+  /* 질문 */
+  .bar{display:flex; align-items:center; gap:12px; margin-bottom:24px}
+  .back{background:none; color:var(--ink); padding:6px 8px 6px 0; font-size:15px; font-weight:600}
+  .back:hover{background:none; text-decoration:underline}
+  .track{flex:1; height:5px; background:var(--line); border-radius:3px; overflow:hidden}
+  .track i{display:block; height:100%; width:0; background:var(--ink); transition:width .25s ease}
+  .count{font-size:13px; color:var(--soft); min-width:3em; text-align:right}
+  .q h2{font-size:clamp(25px,6vw,32px); line-height:1.15; letter-spacing:-.02em; margin:0 0 18px; font-weight:800}
+  .opts{display:grid; gap:10px}
+  .opts button{background:var(--card); color:var(--ink); border:1px solid var(--line); text-align:left; font-weight:600; padding:16px}
+  .opts button:hover, .opts button.sel{border-color:var(--ink); background:var(--card)}
+  .opts button.sel{box-shadow:inset 0 0 0 1px var(--ink)}
+
+  /* 가격 */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px}
+  .card h2{font-size:26px; line-height:1.15; letter-spacing:-.02em; margin:0 0 6px; font-weight:800}
+  .card > p{color:var(--soft); margin:0 0 16px}
+  .gets{margin:0 0 20px; padding-left:20px; color:var(--soft)}
+  .gets li{margin-bottom:4px}
+  .plans{display:grid; gap:10px}
+  .plans button{background:var(--card); color:var(--ink); border:2px solid var(--ink); display:flex; justify-content:space-between; gap:12px; text-align:left}
+  .plans button:hover, .plans button.sel{background:var(--ink); color:#fff}
+  .plans small{display:block; font-weight:500; opacity:.75; font-size:13px}
+  .linkbtn{background:none; color:var(--soft); padding:0; font-size:14px; font-weight:500; text-decoration:underline; margin-top:14px}
+  .linkbtn:hover{background:none; color:var(--ink)}
+  #after{display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:16px}
+  #after.on{display:block}
+  #note{font-size:15px; color:var(--soft); margin:0 0 14px}
+  label{display:block; font-weight:700; margin-bottom:8px}
+  .rowf{display:flex; gap:10px; flex-wrap:wrap}
+  input[type=email]{flex:1 1 200px; min-width:0; font:inherit; font-size:17px; padding:14px; border:1px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink)}
+  .hint{font-size:13px; color:var(--soft); margin:10px 0 0}
+  #msg{font-size:15px; margin:10px 0 0; min-height:1.4em; font-weight:600}
+  footer{margin-top:48px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--soft)}
+  footer a{color:inherit}
+  @media (prefers-reduced-motion:reduce){ .screen.on{animation:none} .track i{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">2</div>
+    <div class="brand">Second Look</div>
+    <div class="soon">Opening soon</div>
+  </header>
+
+  <main>
+    <!-- 1. 첫 화면 -->
+    <div class="screen on" id="s-intro">
+      <h1>Got a repair quote?<br>Find out if it's <mark>fair</mark> before you pay.</h1>
+      <p class="lede">Send a photo of the quote. Get every line checked: what's a normal price, what's high, and what to ask the shop about.</p>
+      <button type="button" class="cta" id="startbtn">Tell us about your quote</button>
+      <p class="fine">Four quick questions. We're building this now and opening to a small list first.</p>
+
+      <div class="ticket" aria-label="Example of a checked quote">
+        <div class="top"><b>EXAMPLE · 2016 Honda Accord, 82,000 mi</b>What a checked quote looks like</div>
+        <div class="item">
+          <div class="row"><span>Front brake pads + rotors</span><b>$780</b></div>
+          <span class="tag high">High</span>
+          <p>Typical range for this job is lower. Ask for the part brand and the labor hours.</p>
+        </div>
+        <div class="item">
+          <div class="row"><span>Brake fluid flush</span><b>$189</b></div>
+          <span class="tag ask">Ask</span>
+          <p>Reasonable if it hasn't been done in about three years. Ask when it was last done.</p>
+        </div>
+        <div class="item">
+          <div class="row"><span>Fuel system cleaning</span><b>$219</b></div>
+          <span class="tag ask">Ask</span>
+          <p>Not on the maker's maintenance schedule. Ask what problem it fixes.</p>
+        </div>
+        <div class="item">
+          <div class="row"><span>Shop supplies fee</span><b>$48</b></div>
+          <span class="tag ok">Common</span>
+          <p>Many shops charge this. It is often negotiable.</p>
+        </div>
+        <div class="sum">
+          <div class="row"><span>Quoted</span><span>$1,236</span></div>
+          <div class="big">Worth asking about: <span>$400+</span></div>
+          <small>Plus the exact questions to send the shop.</small>
+        </div>
+      </div>
+      <p class="fine">Illustrative example. Not a real quote and not live price data.</p>
+
+      <div class="how">
+        <div><strong>1. Snap the quote</strong><span>A photo or a PDF. Cross out your name if you like.</span></div>
+        <div><strong>2. Get a line-by-line read</strong><span>Each item marked fair, high, or worth a question, with the reason.</span></div>
+        <div><strong>3. Go back with questions</strong><span>A short message you can send the shop, written for you.</span></div>
+      </div>
+    </div>
+
+    <!-- 2. 질문 -->
+    <div class="screen" id="s-quiz">
+      <div class="bar">
+        <button type="button" class="back" id="back">← Back</button>
+        <div class="track" aria-hidden="true"><i id="prog"></i></div>
+        <div class="count" id="count"></div>
+      </div>
+      <div class="q" id="q"></div>
+    </div>
+
+    <!-- 3. 가격 -->
+    <div class="screen" id="s-price">
+      <div class="card">
+        <span class="eyebrow">For your quote</span>
+        <h2 id="ptitle" tabindex="-1"></h2>
+        <p id="psub"></p>
+        <ul class="gets" id="gets"></ul>
+
+        <span class="eyebrow">What would you pay for that?</span>
+        <div class="plans" id="plans"></div>
+        <button type="button" class="linkbtn" id="freebtn">I wouldn't pay for this</button>
+
+        <div id="after">
+          <p id="note"></p>
+          <form id="eform">
+            <label for="email">Tell me when it opens</label>
+            <div class="rowf">
+              <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+              <button type="submit" id="ebtn">Add me</button>
+            </div>
+            <p class="hint">We keep your email and your four answers. One email, when it opens.</p>
+            <p id="msg" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Second Look gives price information to help you ask better questions. It is not a mechanical inspection and does not replace a second opinion from a qualified mechanic. Prices vary by region, vehicle and shop.<br>
+    <a href="privacy.html">Privacy</a>
+  </footer>
+</div>
+
+<script>
+// ── 설정
+// 이메일 신청을 받을 주소. 비어 있으면 신청을 받지 않고 안내만 보여 준다.
+var FORM_ENDPOINT = "";
+// 익명 집계(start·result·plan_click)를 기록할 주소. 구글 시트 스크립트를 쓰면 위와 같은 주소를 넣는다.
+var EVENT_ENDPOINT = "";
+// 시험용 가격(임시). 실제 결제는 없다.
+var PLANS = [["one","One quote","$4.99","Checked once"],["three","Three quotes","$9.99","Use them any time"]];
+
+var STEPS = [
+  {key:"job", q:"What's the quote for?",
+   opts:[["brakes","Brakes"],["engine","Engine or transmission"],["suspension","Suspension, steering or tires"],["service","Scheduled service"],["other","Something else"]]},
+  {key:"amount", q:"How much is the quote?",
+   opts:[["u300","Under $300"],["300_800","$300 to $800"],["800_2000","$800 to $2,000"],["o2000","Over $2,000"]]},
+  {key:"shop", q:"Who gave it to you?",
+   opts:[["dealer","A dealership"],["indie","An independent shop"],["chain","A chain (Midas, Firestone, etc.)"],["none","I don't have a quote yet"]]},
+  {key:"goal", q:"What do you want out of this?",
+   opts:[["negotiate","To negotiate the price down"],["decide","To decide whether to get a second quote"],["trust","Just to know I'm not being ripped off"]]}
+];
+var TITLES = {
+  brakes:"A check on your brake quote", engine:"A check on your engine or transmission quote",
+  suspension:"A check on your suspension, steering or tire quote", service:"A check on your service quote",
+  other:"A check on your quote"
+};
+var GOAL_LINE = {
+  negotiate:"A message you can send the shop, naming the lines to reduce",
+  decide:"A clear call: fine as it is, or worth a second quote",
+  trust:"A plain answer on whether the total is in the normal range"
+};
+
+var state = {step:-1, ans:{}, plan:""};
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function show(id){
+  ["s-intro","s-quiz","s-price"].forEach(function(s){ $(s).classList.toggle("on", s === id); });
+  window.scrollTo(0, 0);
+}
+// 수집 주소로 보내기. 구글 스크립트 주소는 응답을 읽을 수 없어서(no-cors) 보낸 것으로 친다.
+function send(url, pairs){
+  var body = new URLSearchParams();
+  Object.keys(pairs).forEach(function(k){ body.append(k, pairs[k]); });
+  var opaque = /script\.google\.com/.test(url);
+  return fetch(url, opaque ? {method:"POST", mode:"no-cors", body:body}
+                           : {method:"POST", headers:{"Accept":"application/json"}, body:body})
+    .then(function(res){ if(!opaque && !res.ok) throw new Error(res.status); });
+}
+function track(ev, plan){
+  if(!EVENT_ENDPOINT) return;
+  send(EVENT_ENDPOINT, {event:ev, plan:plan || ""}).catch(function(){});
+}
+
+function renderStep(){
+  var s = STEPS[state.step], box = $("q");
+  box.textContent = "";
+  $("prog").style.width = Math.round(state.step / STEPS.length * 100) + "%";
+  $("count").textContent = (state.step + 1) + " of " + STEPS.length;
+  var h = el("h2", null, s.q); h.tabIndex = -1; box.appendChild(h);
+  var o = el("div", "opts");
+  s.opts.forEach(function(opt){
+    var b = el("button", state.ans[s.key] === opt[0] ? "sel" : "", opt[1]); b.type = "button";
+    b.addEventListener("click", function(){ state.ans[s.key] = opt[0]; next(); });
+    o.appendChild(b);
+  });
+  box.appendChild(o);
+  show("s-quiz");
+  h.focus({preventScroll:true});
+}
+function next(){
+  if(state.step < STEPS.length - 1){ state.step++; renderStep(); }
+  else pricing();
+}
+$("back").addEventListener("click", function(){
+  if(state.step <= 0){ state.step = -1; show("s-intro"); }
+  else { state.step--; renderStep(); }
+});
+$("startbtn").addEventListener("click", function(){ state.step = 0; renderStep(); track("start"); });
+
+function pricing(){
+  var a = state.ans;
+  $("ptitle").textContent = TITLES[a.job] || TITLES.other;
+  $("psub").textContent = a.shop === "none"
+    ? "When you have a quote in hand, this is what you'd get back."
+    : "This is what you'd get back, usually within a few minutes.";
+  var gets = [
+    "Every line marked fair, high, or worth a question",
+    "The normal price range for each job on your car, in your area",
+    "Items that aren't on the maker's maintenance schedule, flagged",
+    GOAL_LINE[a.goal] || GOAL_LINE.trust
+  ];
+  var ul = $("gets"); ul.textContent = "";
+  gets.forEach(function(t){ ul.appendChild(el("li", null, t)); });
+  show("s-price");
+  $("ptitle").focus({preventScroll:true});
+  track("result");
+}
+
+PLANS.forEach(function(p){
+  var b = el("button"); b.type = "button"; b.dataset.plan = p[0];
+  var left = el("span", null, p[1]); left.appendChild(el("small", null, p[3]));
+  b.appendChild(left); b.appendChild(el("span", null, p[2]));
+  b.addEventListener("click", function(){ choosePlan(p[0]); });
+  $("plans").appendChild(b);
+});
+// 가격 선택. 결제는 없다. 고른 값은 이메일 신청 때 같이 보내고, 기록 주소가 있으면 누른 즉시도 보낸다.
+function choosePlan(plan){
+  state.plan = plan;
+  [].forEach.call($("plans").children, function(b){ b.classList.toggle("sel", b.dataset.plan === plan); });
+  $("note").textContent = plan === "free"
+    ? "Thanks, that's useful to know. If you'd still like to hear when it opens, leave your email."
+    : "Nothing is charged today. The checker isn't open yet, and the price may change before it is. Leave your email and we'll write once, when it opens.";
+  $("after").classList.add("on");
+  track("plan_click", plan);
+  $("email").focus({preventScroll:true});
+}
+$("freebtn").addEventListener("click", function(){ choosePlan("free"); });
+
+$("eform").addEventListener("submit", function(e){
+  e.preventDefault();
+  var msg = $("msg"), btn = $("ebtn");
+  if(!FORM_ENDPOINT){ msg.textContent = "The list isn't open yet. Check back soon."; return; }
+  var data = {email:$("email").value, plan:state.plan};
+  STEPS.forEach(function(s){ data[s.key] = state.ans[s.key] || ""; });
+  btn.disabled = true; msg.textContent = "Sending…";
+  send(FORM_ENDPOINT, data).then(function(){
+    msg.textContent = "You're on the list. We'll write once, when it opens.";
+    $("eform").reset();
+  }).catch(function(){
+    msg.textContent = "That didn't go through. Please try again.";
+  }).then(function(){ btn.disabled = false; });
+});
+</script>
+</body>
+</html>
