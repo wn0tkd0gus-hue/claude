@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ilgan — Korean Saju, read from your birthday</title>
-<meta name="description" content="Saju is the birth chart Koreans check before a wedding, a job change, or a new year. Answer eight quick questions and see your eight characters.">
+<meta name="description" content="Saju is the birth chart Koreans check before a wedding, a job change, or a new year. Answer eight quick questions and see your eight characters. 繁體中文版：用生日看韓國四柱。">
 <style>
   :root{
     --paper:#f3ecdf; --ink:#1c1a17; --soft:#5d564b; --line:#cfc4b0;
@@ -109,9 +109,19 @@
   .locked{border:1px dashed var(--line); border-radius:10px; padding:14px 16px; margin:20px 0; background:rgba(255,255,255,.5)}
   .locked ul{margin:8px 0 0; padding-left:20px; color:var(--soft)}
   #msg{font-size:15px; margin:10px 0 0; min-height:1.4em}
-  .again{background:none; color:var(--soft); padding:0; font-size:14px; font-family:var(--sans); text-decoration:underline; margin-top:18px}
+  .again{display:block; background:none; color:var(--soft); padding:0; font-size:14px; font-family:var(--sans); text-decoration:underline; margin-top:18px}
   .again:hover{background:none; color:var(--red)}
 
+  .lang{margin-left:auto; font-family:var(--sans); font-size:14px; color:var(--soft)}
+  .plans{display:grid; gap:10px; margin:8px 0 0}
+  .plans button{background:#fff; color:var(--ink); border:1px solid var(--ink); display:flex; justify-content:space-between; gap:12px; white-space:normal; text-align:left}
+  .plans button:hover, .plans button.sel{background:var(--ink); color:var(--paper)}
+  .plans button b{font-weight:400}
+  .linkbtn{background:none; color:var(--soft); padding:0; font-size:14px; font-family:var(--sans); text-decoration:underline; margin-top:12px}
+  .linkbtn:hover{background:none; color:var(--red)}
+  #after{display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:16px}
+  #after.on{display:block}
+  #note{font-size:15px; color:var(--soft); margin:0 0 14px}
   section.about{margin-top:54px}
   section.about h3{font-size:22px; font-weight:400; margin:0 0 10px}
   section.about p{color:var(--soft); margin:0 0 12px}
@@ -130,176 +140,323 @@
 <div class="wrap">
   <header>
     <div class="seal" aria-hidden="true">命</div>
-    <div class="brand">Ilgan <small>Korean Saju, in plain English</small></div>
+    <div class="brand">Ilgan <small id="t-tag"></small></div>
+    <a class="lang" id="langlink" href="#"></a>
   </header>
 
   <main>
-    <!-- 1. 첫 화면: 설명은 짧게, 바로 생일 -->
     <div class="screen on" id="s-intro">
-      <h1>Your zodiac sign is one of twelve.<br>Your Saju is <em>one of 518,400.</em></h1>
-      <p class="lede">Saju is the birth chart Koreans check before a wedding, a job change, or the start of a new year. Eight quick questions, about a minute, and you'll see your eight characters.</p>
+      <h1 id="t-h1"></h1>
+      <p class="lede" id="t-lede"></p>
       <div class="card">
         <form id="bform">
-          <label for="bday">Start with your date of birth</label>
+          <label for="bday" id="t-bdaylab"></label>
           <div class="row">
             <input type="date" id="bday" name="bday" min="1930-01-01" max="2026-12-31" required>
-            <button type="submit">Start my chart</button>
+            <button type="submit" id="t-start"></button>
           </div>
-          <p class="hint">Your birthday stays on your phone. The chart is worked out right here in the page.</p>
+          <p class="hint" id="t-bdayhint"></p>
         </form>
       </div>
-
       <section class="about">
-        <h3>What is Saju?</h3>
-        <p>Saju (사주, "four pillars") turns the year, month, day and hour of your birth into eight characters. Each one is an element (wood, fire, earth, metal or water) in a yin or yang form. A reader looks at how those eight sit together.</p>
-        <p>In Korea it is ordinary. People get a reading at New Year the way others make resolutions.</p>
-        <div class="three">
-          <div><strong>Not a sun sign</strong><span>It uses your exact birth date, and the hour if you know it.</span></div>
-          <div><strong>No jargon</strong><span>Every character is explained in one plain sentence.</span></div>
-          <div><strong>Made in Korea</strong><span>Built by people who grew up with it.</span></div>
-        </div>
+        <h3 id="t-abh"></h3>
+        <p id="t-ab1"></p>
+        <p id="t-ab2"></p>
+        <div class="three" id="three"></div>
       </section>
     </div>
 
-    <!-- 2. 설문 -->
     <div class="screen" id="s-quiz">
       <div class="bar">
-        <button type="button" class="back" id="back" aria-label="Back to the previous question">← Back</button>
+        <button type="button" class="back" id="back"></button>
         <div class="track" aria-hidden="true"><i id="prog"></i></div>
         <div class="count" id="count"></div>
       </div>
       <div class="q" id="q"></div>
     </div>
 
-    <!-- 3. 계산 화면 -->
     <div class="screen" id="s-calc">
-      <span class="eyebrow">Working out your eight characters</span>
+      <span class="eyebrow" id="t-calceb"></span>
       <div class="pillars" id="calcgrid"></div>
       <p id="calcmsg" role="status"></p>
     </div>
 
-    <!-- 4. 결과 -->
     <div class="screen" id="s-result">
       <div class="card">
-        <span class="eyebrow">Your eight characters</span>
+        <span class="eyebrow" id="t-reseb"></span>
         <div class="pillars" id="resgrid"></div>
         <div class="who">
-          <small>Your Day Master</small>
+          <small id="t-dm"></small>
           <h2 id="title" tabindex="-1"></h2>
           <p id="sub"></p>
         </div>
         <p id="reading"></p>
         <div class="focus"><span class="eyebrow" id="focuslab"></span><p id="focusline"></p></div>
 
-        <span class="eyebrow">Your five elements</span>
+        <span class="eyebrow" id="t-eleb"></span>
         <div class="bars" id="bars"></div>
         <p id="balance"></p>
 
         <div class="locked">
-          <span class="eyebrow">In the full reading</span>
+          <span class="eyebrow" id="t-lockeb"></span>
           <ul id="lockedlist"></ul>
         </div>
 
-        <form id="eform">
-          <label for="email">Get the full reading when the app opens</label>
-          <div class="row">
-            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-            <button type="submit" id="ebtn">Put me on the list</button>
-          </div>
-          <p class="hint">No card. One email, when it opens. We keep your email and your answers above, not your birthday.</p>
-          <p id="msg" role="status"></p>
-        </form>
+        <!-- 가격 선택: 결제는 받지 않는다. 어떤 버튼을 누르는지만 본다. -->
+        <span class="eyebrow" id="t-planeb"></span>
+        <div class="plans" id="plans"></div>
+        <button type="button" class="linkbtn" id="freebtn"></button>
+
+        <div id="after">
+          <p id="note"></p>
+          <form id="eform">
+            <label for="email" id="t-emaillab"></label>
+            <div class="row">
+              <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+              <button type="submit" id="ebtn"></button>
+            </div>
+            <p class="hint" id="t-emailhint"></p>
+            <p id="msg" role="status"></p>
+          </form>
+        </div>
       </div>
-      <button type="button" class="again" id="again">Start over with another birthday</button>
+      <button type="button" class="again" id="again"></button>
     </div>
   </main>
 
-  <footer>
-    Ilgan is for entertainment and self-reflection. It is not advice on health, money or law.<br>
-    Year and month pillars change on solar terms. This page places them from the sun's position at midday, so a birthday that falls on the changeover day can be off by one. The hour uses clock time, not true solar time.
-  </footer>
+  <footer id="t-foot"></footer>
 </div>
-
 <script>
-// ── 설정: 이메일 신청을 받을 주소(폼 서비스의 POST 주소). 비어 있으면 신청을 받지 않고 안내만 보여 준다.
+// ── 설정
+// 이메일 신청을 받을 주소(폼 서비스의 POST 주소). 비어 있으면 신청을 받지 않고 안내만 보여 준다.
 var FORM_ENDPOINT = "";
-
-var STEMS = [
-  {h:"甲", name:"Yang Wood", image:"the tall tree",
-   read:"You grow in one direction: up. People lean on you because you don't bend easily, and that same stiffness is what gets you into trouble. You'd rather break than be talked out of something you believe."},
-  {h:"乙", name:"Yin Wood", image:"the climbing vine",
-   read:"You get where you're going by going around. You read a room fast and adjust without making a show of it. People underestimate you, and you often let them."},
-  {h:"丙", name:"Yang Fire", image:"the sun",
-   read:"You are hard to miss and bad at hiding how you feel. You warm up whatever room you walk into. You also burn through your energy early and hate being ignored."},
-  {h:"丁", name:"Yin Fire", image:"the candle",
-   read:"Your light is small and steady. You notice what others walk past, and you look after a few people very closely. When you are hurt you go quiet instead of loud."},
-  {h:"戊", name:"Yang Earth", image:"the mountain",
-   read:"You stay put. Friends come to you when things fall apart because you are still there, in the same place. You are slow to change your mind and slower to forgive being rushed."},
-  {h:"己", name:"Yin Earth", image:"the garden soil",
-   read:"You make other people's plans actually work. You are practical, patient and good with details. You worry more than you let on, and you give more than you ask for."},
-  {h:"庚", name:"Yang Metal", image:"the raw iron",
-   read:"You say the blunt thing and mean it kindly. You like a fight that has rules. You finish what you start, and you keep a list of who stood by you."},
-  {h:"辛", name:"Yin Metal", image:"the cut jewel",
-   read:"You have high standards, and the highest ones are for yourself. You notice quality right away, and flaws even faster. Criticism stings longer than you admit."},
-  {h:"壬", name:"Yang Water", image:"the open sea",
-   read:"You think in big movements and get restless when life gets small. You take in everything and keep moving. Staying in one place, or with one idea, is the hard part."},
-  {h:"癸", name:"Yin Water", image:"the rain",
-   read:"You are quiet and you soak into things. You pick up what people don't say. Your mood sets the weather for those near you more than you realise."}
-];
-var BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
-var ANIMALS = ["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
-var ELEMENTS = ["Wood","Fire","Earth","Metal","Water"];
-var BRANCH_EL = [4,2,0,0,2,1,1,2,3,3,2,4]; // 지지의 오행(본기)
-
-// 일간의 오행 × 지금 가장 궁금한 것
-var FOCUS = {
-  love:  {lab:"You asked about love", lines:[
-    "You love by showing up and growing alongside someone. You get restless with a partner who stands still.",
-    "You fall fast and you show it. You need someone who doesn't flinch at the heat or try to turn it down.",
-    "You show love by being reliable. Say it out loud more often; steadiness is easy to miss.",
-    "You are loyal and exacting. The right person hears care in your honesty. The wrong one hears a verdict.",
-    "You love deeply and quietly. Tell people where you stand before they have to guess."]},
-  money: {lab:"You asked about money", lines:[
-    "You build money slowly, like rings in a trunk. Quick wins bore you and quick losses rattle you.",
-    "Money comes to you through people and attention, and leaves the same way. A boring savings rule helps you more than a clever one.",
-    "You are better at keeping money than chasing it. Your risk is waiting so long for certainty that the chance passes.",
-    "You are good at cutting what doesn't earn its place. Be as quick to take a gain as you are to cut a loss.",
-    "You see where things are flowing before others do. Acting on it in time is the part to practise."]},
-  work:  {lab:"You asked about work", lines:[
-    "You do best where there is a ladder to climb or something to grow from scratch.",
-    "You do your best work in front of people. Hidden away in a back room, you fade.",
-    "You are the one a team gets built around. Make sure the credit lands on you as often as the work does.",
-    "You are at your best with a clear standard and a hard problem. Vague goals wear you down.",
-    "You do well where you can move between ideas and people. Routine dries you up."]},
-  self:  {lab:"You asked about yourself", lines:[
-    "A question worth sitting with: where have you stopped growing and called it stability?",
-    "A question worth sitting with: who are you when nobody is watching?",
-    "A question worth sitting with: what are you carrying that was never yours?",
-    "A question worth sitting with: where could good enough actually be enough?",
-    "A question worth sitting with: what would you choose if you stopped keeping every door open?"]}
+// 가격 버튼 누름을 기록할 주소. 비어 있으면 기록하지 않는다. 보내는 것은 고른 요금제와 언어뿐이다.
+var EVENT_ENDPOINT = "";
+// 시험용 가격(임시). 실제 결제는 없다. 금액은 바꿔 가며 시험한다.
+var PLANS = {
+  "en":    [["weekly","Weekly","$7.99 / week"],["yearly","Yearly","$39.99 / year"]],
+  "zh-TW": [["single","單次完整解讀","NT$99"],["monthly","每月訂閱","NT$150 / 月"]]
 };
 
-// 설문 문항. key 가 있는 것만 답으로 남는다. hour 는 계산에 쓰고, 나머지는 결과 문구와 신청자 분류에 쓴다.
-var HOURS = ["11pm – 1am","1 – 3am","3 – 5am","5 – 7am","7 – 9am","9 – 11am","11am – 1pm","1 – 3pm","3 – 5pm","5 – 7pm","7 – 9pm","9 – 11pm"];
+var HAN = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var BRANCH_EL = [4,2,0,0,2,1,1,2,3,3,2,4]; // 지지의 오행(본기)
+var HOUR_EN = ["11pm – 1am","1 – 3am","3 – 5am","5 – 7am","7 – 9am","9 – 11am","11am – 1pm","1 – 3pm","3 – 5pm","5 – 7pm","7 – 9pm","9 – 11pm"];
+var HOUR_ZH = ["23–01","01–03","03–05","05–07","07–09","09–11","11–13","13–15","15–17","17–19","19–21","21–23"];
+
+var T = {
+"en": {
+  htmlLang:"en", other:"zh-TW", otherLabel:"繁體中文",
+  title:"Ilgan — Korean Saju, read from your birthday",
+  tag:"Korean Saju, in plain English",
+  h1:"Your zodiac sign is one of twelve.<br>Your Saju is <em>one of 518,400.</em>",
+  lede:"Saju is the birth chart Koreans check before a wedding, a job change, or the start of a new year. Eight quick questions, about a minute, and you'll see your eight characters.",
+  bdaylab:"Start with your date of birth", start:"Start my chart",
+  bdayhint:"Your birthday stays on your phone. The chart is worked out right here in the page.",
+  abh:"What is Saju?",
+  ab1:"Saju (사주, \"four pillars\") turns the year, month, day and hour of your birth into eight characters. Each one is an element (wood, fire, earth, metal or water) in a yin or yang form. A reader looks at how those eight sit together.",
+  ab2:"In Korea it is ordinary. People get a reading at New Year the way others make resolutions.",
+  three:[["Not a sun sign","It uses your exact birth date, and the hour if you know it."],["No jargon","Every character is explained in one plain sentence."],["Made in Korea","Built by people who grew up with it."]],
+  back:"← Back", keep:"Keep going",
+  count:function(n,t){return n+" of "+t;},
+  calceb:"Working out your eight characters", reseb:"Your eight characters", dm:"Your Day Master",
+  eleb:"Your five elements", lockeb:"In the full reading",
+  planeb:"How would you want the full reading?", free:"I'd only use the free part",
+  note:"Nothing is charged today. The app isn't open yet, and the price may change before it is. Leave your email and we'll write once, when it opens.",
+  noteFree:"Fair enough. Leave your email and we'll write once, when the app opens.",
+  emaillab:"Tell me when it opens", ebtn:"Put me on the list",
+  emailhint:"We keep your email and your answers above, not your birthday.",
+  again:"Start over with another birthday",
+  foot:"Ilgan is for entertainment and self-reflection. It is not advice on health, money or law.<br>Year and month pillars change on solar terms. This page places them from the sun's position at midday, so a birthday that falls on the changeover day can be off by one. The hour uses clock time, not true solar time.",
+  mClosed:"The list isn't open yet. Check back soon.", mSending:"Sending…",
+  mOk:"You're on the list. We'll write once, when it opens.", mFail:"That didn't go through. Please try again.",
+  pillars:["Year","Month","Day","Hour"], unknown:"unknown",
+  elements:["Wood","Fire","Earth","Metal","Water"],
+  animals:["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"],
+  stems:[
+    ["Yang Wood","the tall tree","You grow in one direction: up. People lean on you because you don't bend easily, and that same stiffness is what gets you into trouble. You'd rather break than be talked out of something you believe."],
+    ["Yin Wood","the climbing vine","You get where you're going by going around. You read a room fast and adjust without making a show of it. People underestimate you, and you often let them."],
+    ["Yang Fire","the sun","You are hard to miss and bad at hiding how you feel. You warm up whatever room you walk into. You also burn through your energy early and hate being ignored."],
+    ["Yin Fire","the candle","Your light is small and steady. You notice what others walk past, and you look after a few people very closely. When you are hurt you go quiet instead of loud."],
+    ["Yang Earth","the mountain","You stay put. Friends come to you when things fall apart because you are still there, in the same place. You are slow to change your mind and slower to forgive being rushed."],
+    ["Yin Earth","the garden soil","You make other people's plans actually work. You are practical, patient and good with details. You worry more than you let on, and you give more than you ask for."],
+    ["Yang Metal","the raw iron","You say the blunt thing and mean it kindly. You like a fight that has rules. You finish what you start, and you keep a list of who stood by you."],
+    ["Yin Metal","the cut jewel","You have high standards, and the highest ones are for yourself. You notice quality right away, and flaws even faster. Criticism stings longer than you admit."],
+    ["Yang Water","the open sea","You think in big movements and get restless when life gets small. You take in everything and keep moving. Staying in one place, or with one idea, is the hard part."],
+    ["Yin Water","the rain","You are quiet and you soak into things. You pick up what people don't say. Your mood sets the weather for those near you more than you realise."]],
+  stemTitle:function(s){return s[0]+", "+s[1];},
+  sub:function(el,an){return "Born in a "+el+" "+an+" year";},
+  focus:{
+    love:["You asked about love",[
+      "You love by showing up and growing alongside someone. You get restless with a partner who stands still.",
+      "You fall fast and you show it. You need someone who doesn't flinch at the heat or try to turn it down.",
+      "You show love by being reliable. Say it out loud more often; steadiness is easy to miss.",
+      "You are loyal and exacting. The right person hears care in your honesty. The wrong one hears a verdict.",
+      "You love deeply and quietly. Tell people where you stand before they have to guess."]],
+    money:["You asked about money",[
+      "You build money slowly, like rings in a trunk. Quick wins bore you and quick losses rattle you.",
+      "Money comes to you through people and attention, and leaves the same way. A boring savings rule helps you more than a clever one.",
+      "You are better at keeping money than chasing it. Your risk is waiting so long for certainty that the chance passes.",
+      "You are good at cutting what doesn't earn its place. Be as quick to take a gain as you are to cut a loss.",
+      "You see where things are flowing before others do. Acting on it in time is the part to practise."]],
+    work:["You asked about work",[
+      "You do best where there is a ladder to climb or something to grow from scratch.",
+      "You do your best work in front of people. Hidden away in a back room, you fade.",
+      "You are the one a team gets built around. Make sure the credit lands on you as often as the work does.",
+      "You are at your best with a clear standard and a hard problem. Vague goals wear you down.",
+      "You do well where you can move between ideas and people. Routine dries you up."]],
+    self:["You asked about yourself",[
+      "A question worth sitting with: where have you stopped growing and called it stability?",
+      "A question worth sitting with: who are you when nobody is watching?",
+      "A question worth sitting with: what are you carrying that was never yours?",
+      "A question worth sitting with: where could good enough actually be enough?",
+      "A question worth sitting with: what would you choose if you stopped keeping every door open?"]]
+  },
+  hours:HOUR_EN,
+  steps:{
+    hour:["What time were you born?","Saju counts the day in twelve two-hour blocks. Pick the one you were born in.","I don't know"],
+    focus:["What do you most want to know right now?","We'll read your chart with this in mind.",["Love","Money","Work","Myself"]],
+    status:["Where are you in love?","",["Single","Seeing someone","Married or settled","It's complicated"]],
+    breather:["In Korea, this is ordinary.",["Parents compare two charts before a wedding. People check theirs before changing jobs, moving house, or naming a baby.","Nobody treats it as fate. It works more like a weather report for your own life."]],
+    decision:["Is a big decision coming in the next year?","",["A job or career change","A move","A relationship decision","Nothing big"]],
+    known:["Have you come across Saju before?","",["Never heard of it","Heard of it, never tried","I've had a reading"]],
+    habit:["How often do you check a horoscope?","",["Most days","About once a week","Now and then","Never"]],
+    compare:["Whose chart would you put next to yours?","Saju is often read in pairs.",["My partner","Someone I like","A friend","A family member","No one, just me"]]
+  },
+  calc:["Reading the year you were born…","Finding the season…","Placing the day…","Setting the hour…"],
+  calcDone:"Eight characters. Here is what they say.",
+  balance:function(total,most,none,hasHour){
+    var t="Out of "+(total===8?"eight":"six")+" characters, you carry the most "+most.join(" and ")+". ";
+    t+=none.length?"You have no "+none.join(" or ")+" at all. What that gap does is in the full reading.":"All five elements are present, which is less common than it sounds.";
+    if(!hasHour) t+=" Add your birth hour later to fill in the last two.";
+    return t;
+  },
+  locked:function(dec,cmp){
+    var pair={partner:"your partner's",crush:"theirs",friend:"your friend's",family:"your family member's"}[cmp];
+    return ["What your element balance means, and what to do about the gap",
+      "A short read for each day, split into love, money and work",
+      "A longer read for 2027"+({job:", including the job question",move:", including the move",relationship:", including the relationship question"}[dec]||""),
+      pair?"Your chart next to "+pair:"How your chart sits next to someone else's",
+      "Your ten-year cycles, the part Koreans check before big decisions"];
+  }
+},
+"zh-TW": {
+  htmlLang:"zh-Hant-TW", other:"en", otherLabel:"English",
+  title:"Ilgan — 用生日看韓國四柱",
+  tag:"韓國四柱，白話解讀",
+  h1:"你的星座，是十二分之一。<br>你的四柱，是 <em>518,400 分之一。</em>",
+  lede:"四柱（사주）就是韓國的八字。韓國人在結婚、換工作、過新年之前，都會看一次。回答八個問題，大約一分鐘，就能看到你的八個字。",
+  bdaylab:"先輸入你的出生日期（國曆）", start:"開始排盤",
+  bdayhint:"生日只留在你的手機裡，命盤直接在這個頁面上算出來。",
+  abh:"什麼是四柱？",
+  ab1:"四柱（사주）把你出生的年、月、日、時換成八個字。每個字都是五行（木、火、土、金、水）之一，再分陰陽。看的是這八個字放在一起的樣子，和你熟悉的八字是同一套底子。",
+  ab2:"在韓國，這很日常。新年去看四柱，就像別人許新年願望一樣。",
+  three:[["不是星座","用的是你確切的出生日期，知道時辰的話也會用上。"],["不講術語","每個字都用一句白話解釋。"],["來自韓國","由從小看四柱長大的人製作。"]],
+  back:"← 上一題", keep:"繼續",
+  count:function(n,t){return n+" / "+t;},
+  calceb:"正在排你的八個字", reseb:"你的八個字", dm:"你的日主",
+  eleb:"你的五行", lockeb:"完整解讀包含",
+  planeb:"完整解讀，你會想怎麼看？", free:"我只看免費的部分",
+  note:"今天不會扣款。App 還沒上線，正式價格可能調整。留下 Email，上線時我們只通知你一次。",
+  noteFree:"沒問題。留下 Email，App 上線時我們只通知你一次。",
+  emaillab:"上線時通知我", ebtn:"加入名單",
+  emailhint:"我們只保存你的 Email 和上面的回答，不保存生日。",
+  again:"換一個生日重新開始",
+  foot:"Ilgan 僅供娛樂與自我覺察，不構成健康、財務或法律建議。<br>年柱和月柱以節氣交接。本頁以正午的太陽位置推算，生日剛好在交節當天的話，可能差一天。時辰以時鐘時間為準，未換算真太陽時。",
+  mClosed:"名單尚未開放，請稍後再來。", mSending:"傳送中…",
+  mOk:"已加入名單。上線時我們會寫信給你，只寫一次。", mFail:"沒有送出成功，請再試一次。",
+  pillars:["年","月","日","時"], unknown:"未知",
+  elements:["木","火","土","金","水"],
+  animals:["鼠","牛","虎","兔","龍","蛇","馬","羊","猴","雞","狗","豬"],
+  stems:[
+    ["陽木","參天大樹","你只往一個方向長：向上。大家依靠你，因為你不輕易彎腰，而這份硬也常讓你吃虧。要你放棄自己相信的事，你寧可折斷。"],
+    ["陰木","藤蔓","你靠繞路抵達目的地。你很快讀懂氣氛，不動聲色地調整。別人常低估你，你也常由著他們。"],
+    ["陽火","太陽","你很難被忽略，也不擅長藏住情緒。你走進哪裡，哪裡就暖起來。你也很早就把力氣燒完，而且最討厭被冷落。"],
+    ["陰火","燭火","你的光不大，但很穩。別人走過沒看見的，你會注意到；少數幾個人，你照顧得很細。受傷的時候，你不是吵，是安靜。"],
+    ["陽土","高山","你不動如山。事情垮掉的時候，朋友會來找你，因為你還在原地。你很慢才改變想法，被催促之後更慢原諒。"],
+    ["陰土","田園之土","別人的計畫，是你讓它真的成事。你務實、有耐心、顧得到細節。你擔心的比說出口的多，付出的也比開口要的多。"],
+    ["陽金","原鐵","你說話直，但出於好意。你喜歡有規則的較量。開了頭的事你會做完，誰在你身邊站過，你心裡有本帳。"],
+    ["陰金","珠玉","你標準很高，對自己最高。好東西你一眼看得出來，瑕疵看得更快。批評刺得比你承認的更久。"],
+    ["陽水","大海","你想的是大格局，生活一變小就坐不住。你什麼都能容納，然後繼續往前。停在一個地方、一個想法上，才是難的。"],
+    ["陰水","雨露","你安靜，會慢慢滲進事物裡。別人沒說出口的，你接收得到。你的心情，比你以為的更能左右身邊人的天氣。"]],
+  stemTitle:function(s){return s[0]+"・"+s[1];},
+  sub:function(el,an){return el+an+"年出生";},
+  focus:{
+    love:["你問的是感情",[
+      "你的愛是陪伴，也是一起成長。對方停在原地不動，你就會坐不住。",
+      "你愛得快，也藏不住。你需要一個不怕你的熱度、也不想把它調小的人。",
+      "你用可靠來表達愛。記得多說出口，穩定很容易被當成理所當然。",
+      "你忠誠，也嚴格。對的人會從你的直話裡聽見在乎，不對的人只聽見判決。",
+      "你愛得深，也愛得安靜。別讓對方用猜的，先說出你的心意。"]],
+    money:["你問的是財運",[
+      "你的財富像年輪，一圈一圈慢慢長。快錢讓你無聊，快賠讓你心慌。",
+      "你的錢跟著人和關注而來，也跟著它們離開。一條無聊的存錢規則，比聰明的投資更適合你。",
+      "你守財比追財厲害。要小心的是等確定等太久，機會就過了。",
+      "不值得的東西，你砍得很乾脆。獲利了結的時候，也要一樣乾脆。",
+      "你比別人早看出錢往哪裡流。要練習的是及時出手。"]],
+    work:["你問的是工作",[
+      "有階梯可以爬，或有東西可以從零養大的地方，最適合你。",
+      "你在人前表現最好。被藏在後面的房間裡，你會黯淡下來。",
+      "團隊是圍著你建立起來的。記得讓功勞和工作一樣常落在你身上。",
+      "標準明確、問題夠難，你最能發揮。模糊的目標會把你磨鈍。",
+      "能在想法和人之間流動的地方適合你。一成不變會讓你乾涸。"]],
+    self:["你問的是自己",[
+      "值得想一想：你在哪裡停止了成長，卻把它叫做穩定？",
+      "值得想一想：沒有人看著的時候，你是誰？",
+      "值得想一想：你扛著的東西裡，哪些本來就不是你的？",
+      "值得想一想：哪些地方，其實夠好就可以了？",
+      "值得想一想：如果不再替自己留每一條後路，你會選什麼？"]]
+  },
+  hours:HOUR_ZH.map(function(t,i){return BRANCHES[i]+"時 "+t;}),
+  steps:{
+    hour:["你是幾點出生的？","四柱把一天分成十二個時辰，選你出生的那一個。","不知道"],
+    focus:["現在最想知道什麼？","我們會帶著這個問題看你的命盤。",["感情","財運","工作","我自己"]],
+    status:["你的感情狀態是？","",["單身","交往中","已婚或穩定交往","有點複雜"]],
+    breather:["在韓國，這很平常。",["結婚前，父母會把兩個人的四柱放在一起看。換工作、搬家、替孩子取名之前，也會先看一次。","沒有人把它當成宿命。它更像是一份屬於你自己的人生天氣預報。"]],
+    decision:["未來一年有重大決定嗎？","",["換工作或轉職","搬家","感情上的決定","沒有特別的"]],
+    known:["你算過八字或四柱嗎？","",["沒算過命","算過八字","看過韓國四柱"]],
+    habit:["你多常看運勢？","",["幾乎每天","大約每週一次","偶爾","從來不看"]],
+    compare:["你想把誰的命盤放在你旁邊？","四柱常常是兩個人一起看。",["伴侶","喜歡的人","朋友","家人","只看我自己"]]
+  },
+  calc:["正在看你出生的年…","正在找季節…","正在排日柱…","正在定時辰…"],
+  calcDone:"八個字排好了。它們是這樣說的。",
+  balance:function(total,most,none,hasHour){
+    var t="在你的"+(total===8?"八":"六")+"個字裡，"+most.join("和")+"最多。";
+    t+=none.length?"完全沒有"+none.join("、")+"。這個缺口代表什麼，寫在完整解讀裡。":"五行俱全，其實比想像中少見。";
+    if(!hasHour) t+="之後補上出生時辰，就能填滿最後兩個字。";
+    return t;
+  },
+  locked:function(dec,cmp){
+    var pair={partner:"伴侶",crush:"心儀對象",friend:"朋友",family:"家人"}[cmp];
+    return ["你的五行平衡代表什麼，缺口該怎麼補",
+      "每日運勢，分成感情、財運、工作三欄",
+      "2027 年流年運勢"+({job:"，包含換工作的問題",move:"，包含搬家的問題",relationship:"，包含感情上的決定"}[dec]||""),
+      pair?"你和"+pair+"的合盤":"你和另一個人的合盤",
+      "十年大運：韓國人做重大決定前會看的部分"];
+  }
+}
+};
+
+// 언어: 주소의 ?lang= 값 → 브라우저 언어(번체권이면 zh-TW) → 영어
+function pickLang(){
+  var m = /[?&]lang=([\w-]+)/.exec(location.search), q = m ? m[1].toLowerCase() : "";
+  if(q === "zh-tw" || q === "zh") return "zh-TW";
+  if(q === "en") return "en";
+  var n = (navigator.language || "").toLowerCase();
+  return (n === "zh-tw" || n === "zh-hk" || n.indexOf("zh-hant") === 0) ? "zh-TW" : "en";
+}
+var LANG = pickLang(), L = T[LANG];
+
+// 설문 순서와 답의 값(언어와 무관). 문구는 L.steps 에서 가져온다.
 var STEPS = [
-  {key:"hour", two:true, q:"What time were you born?",
-   sub:"Saju counts the day in twelve two-hour blocks. Pick the one you were born in.",
-   opts:HOURS.map(function(t,i){return [String(i),t];}).concat([["x","I don't know",true]])},
-  {key:"focus", q:"What do you most want to know right now?", sub:"We'll read your chart with this in mind.",
-   opts:[["love","Love"],["money","Money"],["work","Work"],["self","Myself"]]},
-  {key:"status", q:"Where are you in love?", sub:"",
-   opts:[["single","Single"],["dating","Seeing someone"],["partnered","Married or settled"],["complicated","It's complicated"]]},
-  {breather:true, q:"In Korea, this is ordinary.",
-   body:["Parents compare two charts before a wedding. People check theirs before changing jobs, moving house, or naming a baby.",
-         "Nobody treats it as fate. It works more like a weather report for your own life."]},
-  {key:"decision", q:"Is a big decision coming in the next year?", sub:"",
-   opts:[["job","A job or career change"],["move","A move"],["relationship","A relationship decision"],["none","Nothing big"]]},
-  {key:"known", q:"Have you come across Saju before?", sub:"",
-   opts:[["never","Never heard of it"],["heard","Heard of it, never tried"],["had","I've had a reading"]]},
-  {key:"habit", q:"How often do you check a horoscope?", sub:"",
-   opts:[["daily","Most days"],["weekly","About once a week"],["sometimes","Now and then"],["never","Never"]]},
-  {key:"compare", q:"Whose chart would you put next to yours?", sub:"Saju is often read in pairs.",
-   opts:[["partner","My partner"],["crush","Someone I like"],["friend","A friend"],["family","A family member"],["none","No one, just me"]]}
+  {key:"hour", two:true, vals:["0","1","2","3","4","5","6","7","8","9","10","11"]},
+  {key:"focus", vals:["love","money","work","self"]},
+  {key:"status", vals:["single","dating","partnered","complicated"]},
+  {key:"breather", breather:true},
+  {key:"decision", vals:["job","move","relationship","none"]},
+  {key:"known", vals:["never","heard","had"]},
+  {key:"habit", vals:["daily","weekly","sometimes","never"]},
+  {key:"compare", vals:["partner","crush","friend","family","none"]}
 ];
 var TOTAL = 1 + STEPS.filter(function(s){return !s.breather;}).length; // 생일 포함 8문항
 
@@ -314,8 +471,8 @@ function dayIndex(y, m, d){ return (jdn(y, m, d) + 49) % 60; }
 // 태양 황경(도). 정오(UT) 기준 간이식, 오차 0.01도 안팎.
 function sunLon(y, m, d){
   var n = jdn(y, m, d) - 2451545, rad = Math.PI / 180;
-  var L = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * rad;
-  return mod(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g), 360);
+  var Lm = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * rad;
+  return mod(Lm + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g), 360);
 }
 // 네 기둥. hour: 0~11(자시~해시) 또는 null. 각 기둥은 [천간 번호, 지지 번호].
 function chart(y, m, d, hour){
@@ -338,40 +495,66 @@ function tally(c){
 }
 
 // ── 화면
-var state = {step:-1, ans:{}, bday:null};
+var state = {step:-1, ans:{}, bday:null, plan:""};
 function $(id){ return document.getElementById(id); }
-function show(id){
-  ["s-intro","s-quiz","s-calc","s-result"].forEach(function(s){ $(s).classList.toggle("on", s === id); });
-  window.scrollTo(0, 0);
-}
 function el(tag, cls, text){
   var e = document.createElement(tag);
   if(cls) e.className = cls;
   if(text != null) e.textContent = text;
   return e;
 }
+function show(id){
+  ["s-intro","s-quiz","s-calc","s-result"].forEach(function(s){ $(s).classList.toggle("on", s === id); });
+  window.scrollTo(0, 0);
+}
+
+// 고정 문구 채우기
+(function applyLang(){
+  document.documentElement.lang = L.htmlLang;
+  document.title = L.title;
+  $("t-h1").innerHTML = L.h1; $("t-foot").innerHTML = L.foot;   // 이 파일 안의 고정 문구만 넣는다
+  var map = {tag:"t-tag", lede:"t-lede", bdaylab:"t-bdaylab", start:"t-start", bdayhint:"t-bdayhint",
+    abh:"t-abh", ab1:"t-ab1", ab2:"t-ab2", back:"back", calceb:"t-calceb", reseb:"t-reseb", dm:"t-dm",
+    eleb:"t-eleb", lockeb:"t-lockeb", planeb:"t-planeb", free:"freebtn", emaillab:"t-emaillab",
+    ebtn:"ebtn", emailhint:"t-emailhint", again:"again"};
+  Object.keys(map).forEach(function(k){ $(map[k]).textContent = L[k]; });
+  L.three.forEach(function(x){
+    var d = el("div"); d.appendChild(el("strong", null, x[0])); d.appendChild(el("span", null, x[1])); $("three").appendChild(d);
+  });
+  var a = $("langlink"); a.textContent = L.otherLabel; a.href = "?lang=" + L.other; a.lang = T[L.other].htmlLang;
+  PLANS[LANG].forEach(function(p){
+    var b = el("button"); b.type = "button"; b.dataset.plan = p[0];
+    b.appendChild(el("b", null, p[1])); b.appendChild(el("span", null, p[2]));
+    b.addEventListener("click", function(){ choosePlan(p[0]); });
+    $("plans").appendChild(b);
+  });
+})();
+
 function questionNumber(i){
   var n = 1; // 생일이 1번
   for(var k = 0; k <= i; k++) if(!STEPS[k].breather) n++;
   return n;
 }
 function renderStep(){
-  var s = STEPS[state.step], box = $("q");
+  var s = STEPS[state.step], tx = L.steps[s.key], box = $("q");
   box.textContent = "";
   var n = questionNumber(state.step);
   $("prog").style.width = Math.round((n - (s.breather ? 0 : 1)) / TOTAL * 100) + "%";
-  $("count").textContent = s.breather ? "" : n + " of " + TOTAL;
-  var h = el("h2", null, s.q); h.tabIndex = -1; box.appendChild(h);
+  $("count").textContent = s.breather ? "" : L.count(n, TOTAL);
+  var h = el("h2", null, tx[0]); h.tabIndex = -1; box.appendChild(h);
   if(s.breather){
     var b = el("div", "breather");
-    s.body.forEach(function(t, i){ b.appendChild(el("p", i ? "small" : null, t)); });
+    tx[1].forEach(function(t, i){ b.appendChild(el("p", i ? "small" : null, t)); });
     box.appendChild(b);
-    var go = el("button", null, "Keep going"); go.type = "button";
+    var go = el("button", null, L.keep); go.type = "button";
     go.addEventListener("click", next); box.appendChild(go);
   } else {
-    if(s.sub) box.appendChild(el("p", "sub", s.sub));
+    if(tx[1]) box.appendChild(el("p", "sub", tx[1]));
+    var labels = s.key === "hour" ? L.hours : tx[2];
+    var opts = s.vals.map(function(v, i){ return [v, labels[i], false]; });
+    if(s.key === "hour") opts.push(["x", tx[2], true]);
     var o = el("div", "opts" + (s.two ? " two" : ""));
-    s.opts.forEach(function(opt){
+    opts.forEach(function(opt){
       var bt = el("button", (opt[2] ? "wide" : "") + (state.ans[s.key] === opt[0] ? " sel" : ""), opt[1]);
       bt.type = "button";
       bt.addEventListener("click", function(){ state.ans[s.key] = opt[0]; next(); });
@@ -393,16 +576,15 @@ $("back").addEventListener("click", function(){
 
 function buildGrid(box, c, filled){
   box.textContent = "";
-  var cols = [["Year",c.year],["Month",c.month],["Day",c.day],["Hour",c.hour]], tiles = [];
-  cols.forEach(function(col, ci){
+  var cols = [c.year, c.month, c.day, c.hour], tiles = [];
+  cols.forEach(function(p, ci){
     var d = el("div", "col");
-    d.appendChild(el("div", "lab", col[0]));
+    d.appendChild(el("div", "lab", L.pillars[ci]));
     [0,1].forEach(function(r){
-      var p = col[1];
-      var ch = p ? (r === 0 ? STEMS[p[0]].h : BRANCHES[p[1]]) : "?";
-      var en = p ? ELEMENTS[r === 0 ? Math.floor(p[0] / 2) : BRANCH_EL[p[1]]] : "unknown";
+      var ch = p ? (r === 0 ? HAN[p[0]] : BRANCHES[p[1]]) : "?";
+      var en = p ? L.elements[r === 0 ? Math.floor(p[0] / 2) : BRANCH_EL[p[1]]] : L.unknown;
       var t = el("div", "tile" + (filled ? "" : " empty") + (filled && ci === 2 && r === 0 ? " me" : ""), filled ? ch : "·");
-      t.setAttribute("aria-label", col[0] + (r === 0 ? " stem" : " branch") + ": " + en);
+      t.setAttribute("aria-label", L.pillars[ci] + " " + en);
       var lab = el("div", "el", filled ? en : "");
       d.appendChild(t); d.appendChild(lab);
       tiles.push({tile:t, lab:lab, ch:ch, en:en, me:(ci === 2 && r === 0), known:!!p});
@@ -418,65 +600,66 @@ function calculate(){
   var c = chart(p[0], p[1], p[2], hour);
   state.chart = c;
   var tiles = buildGrid($("calcgrid"), c, false);
-  var words = ["Reading the year you were born…","Finding the season…","Placing the day…","Setting the hour…"];
   show("s-calc");
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var i = 0, gap = still ? 0 : 420;
-  $("calcmsg").textContent = words[0];
+  $("calcmsg").textContent = L.calc[0];
   (function step(){
     if(i >= tiles.length){ timer = setTimeout(result, still ? 0 : 900); return; }
     var t = tiles[i];
     t.tile.textContent = t.ch; t.lab.textContent = t.en;
     t.tile.className = "tile in" + (t.me ? " me" : "") + (t.known ? "" : " empty");
-    $("calcmsg").textContent = words[Math.floor(i / 2)];
+    $("calcmsg").textContent = L.calc[Math.floor(i / 2)];
     i++;
-    if(i === tiles.length) $("calcmsg").textContent = "Eight characters. Here is what they say.";
+    if(i === tiles.length) $("calcmsg").textContent = L.calcDone;
     timer = setTimeout(step, gap);
   })();
 }
 
 function result(){
-  var c = state.chart, s = STEMS[c.day[0]], elIdx = Math.floor(c.day[0] / 2);
+  var c = state.chart, s = L.stems[c.day[0]], elIdx = Math.floor(c.day[0] / 2);
   buildGrid($("resgrid"), c, true);
-  $("title").textContent = s.name + ", " + s.image;
-  $("sub").textContent = "Born in a " + ELEMENTS[Math.floor(c.year[0] / 2)] + " " + ANIMALS[c.year[1]] + " year";
-  $("reading").textContent = s.read;
-  var f = FOCUS[state.ans.focus] || FOCUS.self;
-  $("focuslab").textContent = f.lab;
-  $("focusline").textContent = f.lines[elIdx];
+  $("title").textContent = L.stemTitle(s);
+  $("sub").textContent = L.sub(L.elements[Math.floor(c.year[0] / 2)], L.animals[c.year[1]]);
+  $("reading").textContent = s[2];
+  var f = L.focus[state.ans.focus] || L.focus.self;
+  $("focuslab").textContent = f[0];
+  $("focusline").textContent = f[1][elIdx];
 
   var n = tally(c), total = c.hour ? 8 : 6, bars = $("bars");
   bars.textContent = "";
   n.forEach(function(v, i){
     var row = el("div", "b" + (v ? "" : " zero"));
-    row.appendChild(el("span", null, ELEMENTS[i]));
+    row.appendChild(el("span", null, L.elements[i]));
     var t = el("div", "t"), fill = el("i"); fill.style.width = (v / total * 100) + "%"; t.appendChild(fill);
     row.appendChild(t); row.appendChild(el("span", null, String(v)));
     bars.appendChild(row);
   });
   var max = Math.max.apply(null, n);
-  var most = ELEMENTS.filter(function(_, i){ return n[i] === max; });
-  var none = ELEMENTS.filter(function(_, i){ return n[i] === 0; });
-  var txt = "Out of " + (total === 8 ? "eight" : "six") + " characters, you carry the most " + most.join(" and ") + ". ";
-  txt += none.length ? "You have no " + none.join(" or ") + " at all. What that gap does is in the full reading."
-                     : "All five elements are present, which is less common than it sounds.";
-  if(!c.hour) txt += " Add your birth hour later to fill in the last two.";
-  $("balance").textContent = txt;
+  var most = L.elements.filter(function(_, i){ return n[i] === max; });
+  var none = L.elements.filter(function(_, i){ return n[i] === 0; });
+  $("balance").textContent = L.balance(total, most, none, !!c.hour);
 
-  var pair = {partner:"your partner's", crush:"theirs", friend:"your friend's", family:"your family member's"}[state.ans.compare];
-  var items = [
-    "What your element balance means, and what to do about the gap",
-    "A short read for each day, split into love, money and work",
-    "A longer read for 2027" + ({job:", including the job question", move:", including the move", relationship:", including the relationship question"}[state.ans.decision] || ""),
-    pair ? "Your chart next to " + pair : "How your chart sits next to someone else's",
-    "Your ten-year cycles, the part Koreans check before big decisions"
-  ];
   var ul = $("lockedlist"); ul.textContent = "";
-  items.forEach(function(t){ ul.appendChild(el("li", null, t)); });
+  L.locked(state.ans.decision, state.ans.compare).forEach(function(t){ ul.appendChild(el("li", null, t)); });
   $("msg").textContent = "";
   show("s-result");
   $("title").focus({preventScroll:true});
 }
+
+// 가격 선택. 결제는 없다. 고른 값은 기억했다가 이메일 신청 때 같이 보내고, 기록 주소가 있으면 누른 즉시도 보낸다.
+function choosePlan(plan){
+  state.plan = plan;
+  [].forEach.call($("plans").children, function(b){ b.classList.toggle("sel", b.dataset.plan === plan); });
+  $("note").textContent = plan === "free" ? L.noteFree : L.note;
+  $("after").classList.add("on");
+  if(EVENT_ENDPOINT){
+    var d = new FormData(); d.append("event", "plan_click"); d.append("plan", plan); d.append("lang", LANG);
+    fetch(EVENT_ENDPOINT, {method:"POST", headers:{"Accept":"application/json"}, body:d}).catch(function(){});
+  }
+  $("email").focus({preventScroll:true});
+}
+$("freebtn").addEventListener("click", function(){ choosePlan("free"); });
 
 $("bform").addEventListener("submit", function(e){
   e.preventDefault();
@@ -487,27 +670,30 @@ $("bform").addEventListener("submit", function(e){
 });
 $("again").addEventListener("click", function(){
   clearTimeout(timer);
-  state = {step:-1, ans:{}, bday:null};
+  state = {step:-1, ans:{}, bday:null, plan:""};
   $("bform").reset(); $("eform").reset();
+  $("after").classList.remove("on");
+  [].forEach.call($("plans").children, function(b){ b.classList.remove("sel"); });
   show("s-intro"); $("bday").focus();
 });
 
 $("eform").addEventListener("submit", function(e){
   e.preventDefault();
   var msg = $("msg"), btn = $("ebtn");
-  if(!FORM_ENDPOINT){ msg.textContent = "The list isn't open yet. Check back soon."; return; }
-  // 이메일과 설문 답만 보낸다. 생일·태어난 시간은 보내지 않는다.
+  if(!FORM_ENDPOINT){ msg.textContent = L.mClosed; return; }
+  // 이메일, 설문 답, 고른 요금제만 보낸다. 생일·태어난 시간은 보내지 않는다.
   var data = new FormData($("eform"));
   ["focus","status","decision","known","habit","compare"].forEach(function(k){ data.append(k, state.ans[k] || ""); });
-  data.append("day_master", STEMS[state.chart.day[0]].name);
-  btn.disabled = true; msg.textContent = "Sending…";
+  data.append("day_master", T.en.stems[state.chart.day[0]][0]);
+  data.append("plan", state.plan); data.append("lang", LANG);
+  btn.disabled = true; msg.textContent = L.mSending;
   fetch(FORM_ENDPOINT, {method:"POST", headers:{"Accept":"application/json"}, body:data})
   .then(function(res){
     if(!res.ok) throw new Error(res.status);
-    msg.textContent = "You're on the list. We'll write once, when it opens.";
+    msg.textContent = L.mOk;
     $("eform").reset();
   }).catch(function(){
-    msg.textContent = "That didn't go through. Please try again.";
+    msg.textContent = L.mFail;
   }).then(function(){ btn.disabled = false; });
 });
 </script>
