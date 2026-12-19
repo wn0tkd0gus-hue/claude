@@ -129,6 +129,7 @@
   .three div{border-top:2px solid var(--ink); padding-top:10px}
   .three strong{display:block; font-weight:400; font-size:18px}
   .three span{color:var(--soft); font-size:15px}
+  footer a{color:inherit}
   footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--soft); font-family:var(--sans)}
   @media (prefers-reduced-motion:reduce){
     .screen.on, .tile.in{animation:none}
@@ -230,7 +231,8 @@
 // ── 설정
 // 이메일 신청을 받을 주소(폼 서비스의 POST 주소). 비어 있으면 신청을 받지 않고 안내만 보여 준다.
 var FORM_ENDPOINT = "";
-// 가격 버튼 누름을 기록할 주소. 비어 있으면 기록하지 않는다. 보내는 것은 고른 요금제와 언어뿐이다.
+// 익명 집계(설문 시작·결과 도달·가격 버튼 누름)를 기록할 주소. 비어 있으면 기록하지 않는다.
+// 보내는 것은 사건 이름, 고른 요금제, 언어뿐이다. 구글 시트 스크립트를 쓰면 위와 같은 주소를 넣는다.
 var EVENT_ENDPOINT = "";
 // 시험용 가격(임시). 실제 결제는 없다. 금액은 바꿔 가며 시험한다.
 var PLANS = {
@@ -267,7 +269,7 @@ var T = {
   emaillab:"Tell me when it opens", ebtn:"Put me on the list",
   emailhint:"We keep your email and your answers above, not your birthday.",
   again:"Start over with another birthday",
-  foot:"Ilgan is for entertainment and self-reflection. It is not advice on health, money or law.<br>Year and month pillars change on solar terms. This page places them from the sun's position at midday, so a birthday that falls on the changeover day can be off by one. The hour uses clock time, not true solar time.",
+  foot:"Ilgan is for entertainment and self-reflection. It is not advice on health, money or law.<br>Year and month pillars change on solar terms. This page places them from the sun's position at midday, so a birthday that falls on the changeover day can be off by one. The hour uses clock time, not true solar time.<br><a href=\"privacy.html\">Privacy</a>",
   mClosed:"The list isn't open yet. Check back soon.", mSending:"Sending…",
   mOk:"You're on the list. We'll write once, when it opens.", mFail:"That didn't go through. Please try again.",
   pillars:["Year","Month","Day","Hour"], unknown:"unknown",
@@ -362,7 +364,7 @@ var T = {
   emaillab:"上線時通知我", ebtn:"加入名單",
   emailhint:"我們只保存你的 Email 和上面的回答，不保存生日。",
   again:"換一個生日重新開始",
-  foot:"Ilgan 僅供娛樂與自我覺察，不構成健康、財務或法律建議。<br>年柱和月柱以節氣交接。本頁以正午的太陽位置推算，生日剛好在交節當天的話，可能差一天。時辰以時鐘時間為準，未換算真太陽時。",
+  foot:"Ilgan 僅供娛樂與自我覺察，不構成健康、財務或法律建議。<br>年柱和月柱以節氣交接。本頁以正午的太陽位置推算，生日剛好在交節當天的話，可能差一天。時辰以時鐘時間為準，未換算真太陽時。<br><a href=\"privacy.html#zh\">隱私權說明</a>",
   mClosed:"名單尚未開放，請稍後再來。", mSending:"傳送中…",
   mOk:"已加入名單。上線時我們會寫信給你，只寫一次。", mFail:"沒有送出成功，請再試一次。",
   pillars:["年","月","日","時"], unknown:"未知",
@@ -502,6 +504,19 @@ function el(tag, cls, text){
   if(cls) e.className = cls;
   if(text != null) e.textContent = text;
   return e;
+}
+// 수집 주소로 보내기. 구글 스크립트 주소는 응답을 읽을 수 없어서(no-cors) 보낸 것으로 친다.
+function send(url, pairs){
+  var body = new URLSearchParams();
+  Object.keys(pairs).forEach(function(k){ body.append(k, pairs[k]); });
+  var opaque = /script\.google\.com/.test(url);
+  return fetch(url, opaque ? {method:"POST", mode:"no-cors", body:body}
+                           : {method:"POST", headers:{"Accept":"application/json"}, body:body})
+    .then(function(res){ if(!opaque && !res.ok) throw new Error(res.status); });
+}
+function track(ev, plan){
+  if(!EVENT_ENDPOINT) return;
+  send(EVENT_ENDPOINT, {event:ev, plan:plan || "", lang:LANG}).catch(function(){});
 }
 function show(id){
   ["s-intro","s-quiz","s-calc","s-result"].forEach(function(s){ $(s).classList.toggle("on", s === id); });
@@ -645,6 +660,7 @@ function result(){
   $("msg").textContent = "";
   show("s-result");
   $("title").focus({preventScroll:true});
+  track("result");
 }
 
 // 가격 선택. 결제는 없다. 고른 값은 기억했다가 이메일 신청 때 같이 보내고, 기록 주소가 있으면 누른 즉시도 보낸다.
@@ -653,10 +669,7 @@ function choosePlan(plan){
   [].forEach.call($("plans").children, function(b){ b.classList.toggle("sel", b.dataset.plan === plan); });
   $("note").textContent = plan === "free" ? L.noteFree : L.note;
   $("after").classList.add("on");
-  if(EVENT_ENDPOINT){
-    var d = new FormData(); d.append("event", "plan_click"); d.append("plan", plan); d.append("lang", LANG);
-    fetch(EVENT_ENDPOINT, {method:"POST", headers:{"Accept":"application/json"}, body:d}).catch(function(){});
-  }
+  track("plan_click", plan);
   $("email").focus({preventScroll:true});
 }
 $("freebtn").addEventListener("click", function(){ choosePlan("free"); });
@@ -667,6 +680,7 @@ $("bform").addEventListener("submit", function(e){
   if(!v) return;
   state.bday = v.split("-").map(Number);
   state.step = 0; renderStep();
+  track("start");
 });
 $("again").addEventListener("click", function(){
   clearTimeout(timer);
@@ -682,14 +696,11 @@ $("eform").addEventListener("submit", function(e){
   var msg = $("msg"), btn = $("ebtn");
   if(!FORM_ENDPOINT){ msg.textContent = L.mClosed; return; }
   // 이메일, 설문 답, 고른 요금제만 보낸다. 생일·태어난 시간은 보내지 않는다.
-  var data = new FormData($("eform"));
-  ["focus","status","decision","known","habit","compare"].forEach(function(k){ data.append(k, state.ans[k] || ""); });
-  data.append("day_master", T.en.stems[state.chart.day[0]][0]);
-  data.append("plan", state.plan); data.append("lang", LANG);
+  var data = {email:$("email").value, plan:state.plan, lang:LANG, day_master:T.en.stems[state.chart.day[0]][0]};
+  ["focus","status","decision","known","habit","compare"].forEach(function(k){ data[k] = state.ans[k] || ""; });
   btn.disabled = true; msg.textContent = L.mSending;
-  fetch(FORM_ENDPOINT, {method:"POST", headers:{"Accept":"application/json"}, body:data})
-  .then(function(res){
-    if(!res.ok) throw new Error(res.status);
+  send(FORM_ENDPOINT, data)
+  .then(function(){
     msg.textContent = L.mOk;
     $("eform").reset();
   }).catch(function(){
